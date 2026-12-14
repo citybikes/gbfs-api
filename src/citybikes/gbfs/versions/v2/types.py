@@ -220,7 +220,8 @@ class Station2GbfsStationStatus(StationStatus):
         return [getattr(VehicleCounts, k)(count=v) for k, v in counts]
 
     def __init__(self, station):
-        stat = station.stat.model_dump(exclude_none=True)
+        # default online to True when not present
+        online = station.extra.online if station.extra.online is not None else True
         d = {
             "station_id": station.uid,
             "num_bikes_available": station.bikes,
@@ -229,8 +230,8 @@ class Station2GbfsStationStatus(StationStatus):
             # pybikes ignores non installed stations
             "is_installed": True,
             # XXX status ? and if not available, default to true
-            "is_renting": stat.get("online", True),
-            "is_returning": stat.get("online", True),
+            "is_renting": online,
+            "is_returning": online,
             "last_reported": station.timestamp,
         }
         super().__init__(**d)
@@ -243,14 +244,15 @@ class Vehicle2GbfsBikeStatus(BikeStatus):
         return vt.vehicle_type_id
 
     def __init__(self, vehicle):
-        stat = vehicle.stat.model_dump(exclude_none=True)
+        # default online to True when not present
+        online = vehicle.extra.online if vehicle.extra.online is not None else True
         d = {
             "lat": vehicle.latitude,
             "lon": vehicle.longitude,
             "bike_id": vehicle.uid,
             "vehicle_type_id": self.type_id(vehicle),
             "is_reserved": False,
-            "is_disabled": not stat.get("online", True),
+            "is_disabled": not online,
             "last_reported": vehicle.stat.timestamp,
         }
         super().__init__(**d)
