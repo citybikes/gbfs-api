@@ -99,3 +99,7 @@ class Vehicle(BaseModel):
     longitude: float
     kind: str
     stat: Json[VehicleStat]
+
+    # attr dispatcher to stat
+    def __getattr__(self, attr):
+        return getattr(self.stat, attr)
